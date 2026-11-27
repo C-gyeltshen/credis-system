@@ -7,16 +7,16 @@ const storeOwnerService = new StoreOwnerService();
 function buildCookieAttributes(c: Context, maxAgeSeconds: number) {
   const reqUrl = new URL(c.req.url);
   const origin = c.req.header("origin");
-  const isHttps = reqUrl.protocol === "https:" || (origin ? origin.startsWith("https://") : false);
+  // Behind a TLS-terminating proxy (e.g. Render) the request URL is plain http,
+  // so trust the forwarded headers to learn what the browser actually used.
+  const forwardedProto = c.req.header("x-forwarded-proto")?.split(",")[0]?.trim();
+  const proto = forwardedProto || reqUrl.protocol.replace(":", "");
+  const host = c.req.header("x-forwarded-host") || c.req.header("host") || reqUrl.host;
+  const isHttps = proto === "https";
   // Determine cross-site by comparing origins (scheme+host+port)
   let isCrossSite = false;
-  try {
-    if (origin) {
-      const backendOrigin = `${reqUrl.protocol}//${reqUrl.host}`;
-      isCrossSite = origin !== backendOrigin;
-    }
-  } catch {
-    isCrossSite = false;
+  if (origin) {
+    isCrossSite = origin !== `${proto}://${host}`;
   }
   // SameSite strategy: use None only when cross-site over HTTPS; else Lax
   const sameSite = isCrossSite && isHttps ? "None" : "Lax";

@@ -17,9 +17,8 @@ interface FormErrors {
   confirmPassword?: string;
   submit?: string;
 }
-// process.env.EXPO_PUBLIC_API_URL ||
 const API_BASE_URL =
-  "http://localhost:8080";
+  process.env.EXPO_PUBLIC_API_URL || "http://localhost:8080/api";
 
 const RegisterScreen = () => {
   const [step, setStep] = useState<number>(1);
