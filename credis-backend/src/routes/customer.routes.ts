@@ -2,9 +2,14 @@ import { Hono } from "hono";
 import { CustomerController } from "../controllers/customer.controller.js";
 import { createCustomerSchema } from "../validators/customer.validator.js";
 import { validate } from "../middlewares/validation.js";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
 
 const customerRoutes = new Hono();
 const controller = new CustomerController();
+
+// All customer routes require an authenticated store owner, and every store
+// scope is derived from their token - never from the URL or query string.
+customerRoutes.use("*", authMiddleware);
 
 // POST /api/customers - Create new customer
 customerRoutes.post(

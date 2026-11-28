@@ -9,6 +9,20 @@ export class StoreController {
     this.service = new StoreService();
   }
 
+  // The store a caller may act on always comes from their verified token,
+  // never from a client-supplied URL param.
+  private getStoreId(c: Context): string | null {
+    const user = c.get("user") as { storeId?: string | null } | undefined;
+    return user?.storeId ?? null;
+  }
+
+  private noStoreResponse(c: Context) {
+    return c.json(
+      { success: false, message: "No store associated with this account" },
+      403
+    );
+  }
+
   createStore = async (c: Context) => {
     try {
       const body = await c.req.json<CreateStoreInput>();
@@ -36,8 +50,10 @@ export class StoreController {
 
   getStore = async (c: Context) => {
     try {
-      const id = c.req.param("id");
-      const store = await this.service.getStore(id);
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
+      const store = await this.service.getStore(storeId);
 
       return c.json(
         {
@@ -81,10 +97,12 @@ export class StoreController {
 
   updateStore = async (c: Context) => {
     try {
-      const id = c.req.param("id");
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const body = await c.req.json<Partial<CreateStoreInput>>();
 
-      const store = await this.service.updateStore(id, body);
+      const store = await this.service.updateStore(storeId, body);
 
       return c.json(
         {
@@ -107,8 +125,10 @@ export class StoreController {
 
   deleteStore = async (c: Context) => {
     try {
-      const id = c.req.param("id");
-      const result = await this.service.deleteStore(id);
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
+      const result = await this.service.deleteStore(storeId);
 
       return c.json(
         {
@@ -130,8 +150,10 @@ export class StoreController {
 
   getStoreWithCustomers = async (c: Context) => {
     try {
-      const id = c.req.param("id");
-      const store = await this.service.getStoreWithCustomers(id);
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
+      const store = await this.service.getStoreWithCustomers(storeId);
 
       return c.json(
         {
@@ -153,8 +175,10 @@ export class StoreController {
 
   getStoreWithOwners = async (c: Context) => {
     try {
-      const id = c.req.param("id");
-      const store = await this.service.getStoreWithOwners(id);
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
+      const store = await this.service.getStoreWithOwners(storeId);
 
       return c.json(
         {

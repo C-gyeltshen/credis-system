@@ -58,7 +58,8 @@ export default function CustomersScreen() {
       try {
         setLoading(true);
         const response = await fetch(
-          `${API_BASE_URL}/stores/${storeId}/customers`
+          `${API_BASE_URL}/stores/${storeId}/customers`,
+          { credentials: "include" }
         );
         const data = await response.json();
         if (data.success && data.data) {
@@ -75,7 +76,8 @@ export default function CustomersScreen() {
     const fetchOutstandingBalance = async () => {
       try {
         const response = await fetch(
-          `${API_BASE_URL}/credits/store/${storeId}/outstanding`
+          `${API_BASE_URL}/credits/store/${storeId}/outstanding`,
+          { credentials: "include" }
         );
         const data = await response.json();
         if (data.success && Array.isArray(data.data)) {

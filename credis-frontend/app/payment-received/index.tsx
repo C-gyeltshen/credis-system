@@ -82,6 +82,7 @@ export default function PaymentReceivedModal() {
 
       const response = await fetch(`${API_BASE_URL}/credits`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },

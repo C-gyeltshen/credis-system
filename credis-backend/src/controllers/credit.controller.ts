@@ -13,11 +13,31 @@ export class CreditController {
     this.service = new CreditService();
   }
 
+  // The store a caller may act on always comes from their verified token,
+  // never from a client-supplied URL param, query string, or body field.
+  private getStoreId(c: Context): string | null {
+    const user = c.get("user") as { storeId?: string | null } | undefined;
+    return user?.storeId ?? null;
+  }
+
+  private noStoreResponse(c: Context) {
+    return c.json(
+      { success: false, message: "No store associated with this account" },
+      403
+    );
+  }
+
   createCredit = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const body = await c.req.json<CreateCreditInput>();
 
-      const credit = await this.service.createCredit(body);
+      const credit = await this.service.createCredit({
+        ...body,
+        store_id: storeId,
+      });
 
       return c.json(
         {
@@ -40,8 +60,11 @@ export class CreditController {
 
   getCredit = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const id = c.req.param("id");
-      const credit = await this.service.getCredit(id);
+      const credit = await this.service.getCredit(id, storeId);
 
       return c.json(
         {
@@ -63,7 +86,10 @@ export class CreditController {
 
   getAllCredits = async (c: Context) => {
     try {
-      const credits = await this.service.getAllCredits();
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
+      const credits = await this.service.getStoreCredits(storeId);
 
       return c.json(
         {
@@ -85,8 +111,14 @@ export class CreditController {
 
   getCustomerCredits = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const customerId = c.req.param("customerId");
-      const credits = await this.service.getCustomerCredits(customerId);
+      const credits = await this.service.getCustomerCredits(
+        customerId,
+        storeId
+      );
 
       return c.json(
         {
@@ -108,7 +140,9 @@ export class CreditController {
 
   getStoreCredits = async (c: Context) => {
     try {
-      const storeId = c.req.param("storeId");
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const credits = await this.service.getStoreCredits(storeId);
 
       return c.json(
@@ -131,12 +165,16 @@ export class CreditController {
 
   getCreditsByFilters = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const query = c.req.query();
 
-      // Parse query parameters
+      // Parse query parameters. store_id is always the caller's own store -
+      // it is never taken from the query string.
       const filters: CreditTransactionFilters = {
+        store_id: storeId,
         ...(query.customer_id && { customer_id: query.customer_id }),
-        ...(query.store_id && { store_id: query.store_id }),
         ...(query.transaction_type && {
           transaction_type: query.transaction_type as
             | "credit_given"
@@ -174,10 +212,13 @@ export class CreditController {
 
   updateCredit = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const id = c.req.param("id");
       const body = await c.req.json<UpdateCreditInput>();
 
-      const credit = await this.service.updateCredit(id, body);
+      const credit = await this.service.updateCredit(id, body, storeId);
 
       return c.json(
         {
@@ -200,8 +241,11 @@ export class CreditController {
 
   deleteCredit = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const id = c.req.param("id");
-      const result = await this.service.deleteCredit(id);
+      const result = await this.service.deleteCredit(id, storeId);
 
       return c.json(
         {
@@ -223,8 +267,10 @@ export class CreditController {
 
   getCustomerSummary = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const customerId = c.req.param("customerId");
-      const storeId = c.req.query("store_id");
 
       const summary = await this.service.getCustomerSummary(
         customerId,
@@ -251,7 +297,8 @@ export class CreditController {
 
   getStoreSummary = async (c: Context) => {
     try {
-      const storeId = c.req.param("storeId");
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
 
       const summary = await this.service.getStoreSummary(storeId);
 
@@ -275,8 +322,10 @@ export class CreditController {
 
   getRecentTransactions = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const limitQuery = c.req.query("limit");
-      const storeId = c.req.query("store_id");
       const limit = limitQuery ? Number.parseInt(limitQuery, 10) : 10;
 
       const transactions = await this.service.getRecentTransactions(
@@ -304,9 +353,11 @@ export class CreditController {
 
   getTransactionsByDateRange = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const startDateQuery = c.req.query("start_date");
       const endDateQuery = c.req.query("end_date");
-      const storeId = c.req.query("store_id");
 
       if (!startDateQuery || !endDateQuery) {
         return c.json(
@@ -347,7 +398,9 @@ export class CreditController {
 
   getCustomersWithOutstandingBalance = async (c: Context) => {
     try {
-      const storeId = c.req.param("storeId");
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const limitParam = c.req.query("limit");
       const limit = limitParam ? parseInt(limitParam, 10) : undefined;
 

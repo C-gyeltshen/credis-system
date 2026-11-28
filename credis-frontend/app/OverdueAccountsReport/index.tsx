@@ -49,6 +49,7 @@ export default function HighestBalanceReport() {
       setLoading(true);
       const response = await fetch(
         `${API_BASE_URL}/credits/store/${STORE_ID}/outstanding?limit=20`,
+        { credentials: "include" },
       );
       const data: ApiResponse = await response.json();
       console.log("customer data:", data);

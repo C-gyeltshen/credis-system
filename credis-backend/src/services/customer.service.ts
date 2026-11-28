@@ -25,18 +25,18 @@ export class CustomerService {
     return customer;
   }
 
-  async getCustomer(id: string) {
+  async getCustomer(id: string, storeId?: string) {
     const customer = await this.repository.findById(id);
 
-    if (!customer) {
+    if (!customer || (storeId && customer.storeId !== storeId)) {
       throw new Error("Customer not found");
     }
 
     return customer;
   }
 
-  async getAllCustomers() {
-    return await this.repository.findAll();
+  async getAllCustomers(storeId: string) {
+    return await this.repository.findAll(storeId);
   }
 
   async getCustomersWithOverduePayments(days: number, storeId: string) {

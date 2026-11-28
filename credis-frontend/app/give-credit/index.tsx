@@ -78,6 +78,7 @@ export default function CreditGivenModal() {
 
       const response = await fetch(`${API_BASE_URL}/credits`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },

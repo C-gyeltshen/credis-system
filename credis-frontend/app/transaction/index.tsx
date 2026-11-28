@@ -70,7 +70,7 @@ const Transaction: React.FC<TransactionSectionProps> = ({
       const url = `${API_BASE_URL}/credits/customer/${id}`;
       console.log("Making request to:", url);
 
-      const response = await fetch(url);
+      const response = await fetch(url, { credentials: "include" });
       console.log("Response status:", response.status);
 
       if (!response.ok) {

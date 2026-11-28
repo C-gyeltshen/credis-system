@@ -91,10 +91,10 @@ export class CreditService {
     return credit;
   }
 
-  async getCredit(id: string) {
+  async getCredit(id: string, storeId?: string) {
     const credit = await this.repository.findById(id);
 
-    if (!credit) {
+    if (!credit || (storeId && credit.storeId !== storeId)) {
       throw new Error("Credit transaction not found");
     }
 
@@ -105,10 +105,10 @@ export class CreditService {
     return await this.repository.findAll();
   }
 
-  async getCustomerCredits(customerId: string) {
-    // Validate customer exists
+  async getCustomerCredits(customerId: string, storeId?: string) {
+    // Validate customer exists and belongs to the requesting store
     const customer = await this.customerRepository.findById(customerId);
-    if (!customer) {
+    if (!customer || (storeId && customer.storeId !== storeId)) {
       throw new Error("Customer not found");
     }
 
@@ -171,11 +171,11 @@ export class CreditService {
     return await this.repository.findByFilters(filters);
   }
 
-  async updateCredit(id: string, data: UpdateCreditInput) {
-    // Check if credit exists
+  async updateCredit(id: string, data: UpdateCreditInput, storeId?: string) {
+    // Check if credit exists and belongs to the requesting store
     const existingCredit = await this.repository.findById(id);
 
-    if (!existingCredit) {
+    if (!existingCredit || (storeId && existingCredit.storeId !== storeId)) {
       throw new Error("Credit transaction not found");
     }
 
@@ -200,11 +200,11 @@ export class CreditService {
     return updatedCredit;
   }
 
-  async deleteCredit(id: string) {
-    // Check if credit exists
+  async deleteCredit(id: string, storeId?: string) {
+    // Check if credit exists and belongs to the requesting store
     const existingCredit = await this.repository.findById(id);
 
-    if (!existingCredit) {
+    if (!existingCredit || (storeId && existingCredit.storeId !== storeId)) {
       throw new Error("Credit transaction not found");
     }
 

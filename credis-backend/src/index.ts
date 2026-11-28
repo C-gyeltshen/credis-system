@@ -1,3 +1,7 @@
+// Load .env before any other module evaluates, since several modules
+// (e.g. storeOwner.service.ts) read required env vars at import time and
+// must not depend on import ordering elsewhere in the graph to see them.
+import "dotenv/config";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
@@ -7,24 +11,23 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 
 const app = new Hono();
 
-
-// const allowedOrigins = [
-//   process.env.FRONTEND_URL || "",
-//   "http://54.255.195.110:8081",
-//   "http://localhost:8081",
-// ];
-
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:8081";
 
+// Any additional origins (e.g. a deployment's public IP/host) are supplied
+// via env config rather than hardcoded here, as comma-separated URLs.
+const extraOrigins = (process.env.CORS_EXTRA_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
   FRONTEND_URL,
-  "http://54.255.195.110:8081",
   "http://localhost:8081",
   // Also add backend URLs to handle requests from same origin
   BACKEND_URL,
-  "http://54.255.195.110:8080",
   "http://localhost:8080",
+  ...extraOrigins,
 ];
 
 app.use(

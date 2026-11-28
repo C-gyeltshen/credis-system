@@ -15,6 +15,7 @@ export default {
     '**/src/test/**/*.test.ts',
     '**/src/test/**/*.spec.ts'
   ],
+  setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   collectCoverageFrom: [
     'src/**/*.ts',
     '!src/test/**',

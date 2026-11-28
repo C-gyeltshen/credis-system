@@ -86,7 +86,8 @@ export default function OverdueAccountsReport() {
       setLoading(true);
       // Updated endpoint and query as per user request
       const response = await fetch(
-        `${API_BASE_URL}/customers/overdue?storeId=${STORE_ID}&days=${daysNum}`
+        `${API_BASE_URL}/customers/overdue?storeId=${STORE_ID}&days=${daysNum}`,
+        { credentials: "include" }
       );
 
       if (!response.ok) {
@@ -131,7 +132,8 @@ export default function OverdueAccountsReport() {
     try {
       setLoading(true);
       const response = await fetch(
-        `${API_BASE_URL}/credits/store/${STORE_ID}/outstanding?limit=${limitNum}`
+        `${API_BASE_URL}/credits/store/${STORE_ID}/outstanding?limit=${limitNum}`,
+        { credentials: "include" }
       );
 
       if (!response.ok) {

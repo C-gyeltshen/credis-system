@@ -90,6 +90,7 @@ export default function ProfilePage() {
 
       const ownerResponse = await fetch(
         `${API_BASE_URL}/store-owners/${ownerId}`,
+        { credentials: "include" },
       );
       if (!ownerResponse.ok) {
         throw new Error("Failed to fetch store owner data");
@@ -102,7 +103,9 @@ export default function ProfilePage() {
       setEditedAccountNumber(ownerData.user.accountNumber || "");
 
       if (storeId) {
-        const storeResponse = await fetch(`${API_BASE_URL}/stores/${storeId}`);
+        const storeResponse = await fetch(`${API_BASE_URL}/stores/${storeId}`, {
+          credentials: "include",
+        });
         if (!storeResponse.ok) {
           throw new Error("Failed to fetch store data");
         }
@@ -131,6 +134,7 @@ export default function ProfilePage() {
           `${API_BASE_URL}/store-owners/${ownerId}`,
           {
             method: "PUT",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               name: editedOwnerName,
@@ -158,6 +162,7 @@ export default function ProfilePage() {
           `${API_BASE_URL}/stores/${storeId}`,
           {
             method: "PUT",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               name: editedStoreName,

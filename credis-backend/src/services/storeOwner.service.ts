@@ -6,8 +6,19 @@ import type { CreateStoreOwnerInput } from "../types/storeOwner.types.js";
 const storeOwnerRepository = new StoreOwnerRepository();
 
 // Environment Variables
-const JWT_SECRET = process.env.JWT_SECRET || "changeme";
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "refresh_secret";
+// No insecure fallback values: a missing secret must stop the app from
+// starting rather than silently signing tokens with a guessable string.
+if (!process.env.JWT_SECRET || !process.env.JWT_REFRESH_SECRET) {
+  throw new Error(
+    "JWT_SECRET and JWT_REFRESH_SECRET environment variables must be set. " +
+      "Refusing to start without them to avoid signing forgeable tokens."
+  );
+}
+
+// Safe to assert as string: the guard above already stopped module
+// evaluation (and therefore app startup) if either was missing.
+const JWT_SECRET = process.env.JWT_SECRET as string;
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET as string;
 
 // 1 Month = 30 days | 6 Months = 180 days
 const ACCESS_TOKEN_EXPIRY = "30d";

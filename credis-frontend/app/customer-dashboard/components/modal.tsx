@@ -76,6 +76,7 @@ export default function AddCustomerModal() {
 
       const response = await fetch(`${API_BASE_URL}/customers`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },

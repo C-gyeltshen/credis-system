@@ -21,8 +21,9 @@ export class CustomerRepository {
     });
   }
 
-  async findAll() {
+  async findAll(storeId: string) {
     return await prisma.customer.findMany({
+      where: { storeId },
       orderBy: { createdAt: "desc" },
     });
   }

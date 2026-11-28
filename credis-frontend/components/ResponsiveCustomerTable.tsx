@@ -80,7 +80,8 @@ export default function ResponsiveCustomerTable({
   const fetchCreditData = async (customerId: string): Promise<CreditData> => {
     try {
       const response = await fetch(
-        `${API_BASE_URL}/credits/customer/${customerId}`
+        `${API_BASE_URL}/credits/customer/${customerId}`,
+        { credentials: "include" }
       );
 
       if (!response.ok) {

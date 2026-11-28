@@ -9,11 +9,31 @@ export class CustomerController {
     this.service = new CustomerService();
   }
 
+  // The store a caller may act on always comes from their verified token,
+  // never from a client-supplied URL param, query string, or body field.
+  private getStoreId(c: Context): string | null {
+    const user = c.get("user") as { storeId?: string | null } | undefined;
+    return user?.storeId ?? null;
+  }
+
+  private noStoreResponse(c: Context) {
+    return c.json(
+      { success: false, message: "No store associated with this account" },
+      403
+    );
+  }
+
   createCustomer = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const body = await c.req.json<CreateCustomerInput>();
 
-      const customer = await this.service.createCustomer(body);
+      const customer = await this.service.createCustomer({
+        ...body,
+        storeId,
+      });
 
       return c.json(
         {
@@ -36,8 +56,11 @@ export class CustomerController {
 
   getCustomer = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const id = c.req.param("id");
-      const customer = await this.service.getCustomer(id);
+      const customer = await this.service.getCustomer(id, storeId);
 
       return c.json(
         {
@@ -59,7 +82,10 @@ export class CustomerController {
 
   getAllCustomers = async (c: Context) => {
     try {
-      const customers = await this.service.getAllCustomers();
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
+      const customers = await this.service.getAllCustomers(storeId);
 
       return c.json(
         {
@@ -78,16 +104,13 @@ export class CustomerController {
       );
     }
   };
+
   getCustomersWithOverduePayments = async (c: Context) => {
     try {
+      const storeId = this.getStoreId(c);
+      if (!storeId) return this.noStoreResponse(c);
+
       const daysParam = c.req.query("days");
-      const storeId = c.req.query("storeId");
-      if (!storeId) {
-        return c.json(
-          { success: false, message: "Missing storeId parameter" },
-          400
-        );
-      }
       const days = daysParam ? Number.parseInt(daysParam, 10) : 30;
       if (Number.isNaN(days) || days < 0) {
         return c.json(
